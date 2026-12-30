@@ -1,0 +1,2 @@
+# UniversalFungibleToken
+Universal Fungible Token
