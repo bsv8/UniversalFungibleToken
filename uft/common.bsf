@@ -1,0 +1,26 @@
+// Checks preserve the value for subsequent calculations.
+@function requirePositive(value) -> (value)
+    OP_DUP OP_0 OP_GREATERTHAN OP_VERIFY
+@end
+
+@function requireNonNegative(value) -> (value)
+    OP_DUP OP_0 OP_GREATERTHANOREQUAL OP_VERIFY
+@end
+
+@function requireUnlistedTarget(targetQuote, amount) -> (targetQuote, amount)
+    OP_1 OP_PICK OP_0 OP_NUMEQUALVERIFY
+@end
+
+// Retain quantity so it can be credited to the destination.
+@function debit(quantity, balance) -> (quantity, remaining)
+    OP_OVER OP_SUB
+    @call requireNonNegative
+@end
+
+@function emptyLeaf() -> (owner, balance, quote)
+    OP_0 OP_0 OP_0
+@end
+
+@function noPayment() -> (satoshis, payee)
+    OP_0 OP_0
+@end

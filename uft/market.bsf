@@ -1,0 +1,24 @@
+@include common.bsf
+
+// A zero quote or zero payment cannot buy tokens.
+@function purchaseQuantity(satoshis, tokensPerSat) -> (quantity)
+    OP_MUL
+    @call requirePositive
+@end
+
+// BUY and BUYMORE have different input layouts. Retain the seller's
+// quote only when the remaining balance covers another 1 sat purchase.
+@function quoteAfterBuy(quote, recipient, sats, quantity, seller, remaining) -> (quote, recipient, sats, quantity, seller, remaining, nextQuote)
+    OP_DUP OP_6 OP_PICK OP_LESSTHAN
+    OP_IF OP_0 OP_ELSE OP_5 OP_PICK OP_ENDIF
+@end
+
+@function quoteAfterBuyMore(quote, target, balance, targetQuote, sats, quantity, seller, remaining) -> (quote, target, balance, targetQuote, sats, quantity, seller, remaining, nextQuote)
+    OP_DUP OP_8 OP_PICK OP_LESSTHAN
+    OP_IF OP_0 OP_ELSE OP_7 OP_PICK OP_ENDIF
+@end
+
+// Remove the temporary quantity below the two result leaves.
+@function finishDelivery(quantity, ownerA, amountA, quoteA, ownerB, amountB, quoteB) -> (ownerA, amountA, quoteA, ownerB, amountB, quoteB)
+    OP_6 OP_ROLL OP_DROP
+@end

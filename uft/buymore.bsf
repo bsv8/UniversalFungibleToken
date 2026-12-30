@@ -1,0 +1,18 @@
+@include market.bsf
+
+// supply seller balance quote target targetBalance targetQuote satoshis
+@call requireUnlistedTarget
+OP_DUP OP_5 OP_PICK
+@call purchaseQuantity
+OP_6 OP_PICK
+@call debit
+OP_DUP OP_0NOTEQUAL OP_IF
+  OP_8 OP_PICK OP_SWAP
+  @call quoteAfterBuyMore
+OP_ELSE
+  OP_DROP
+  @call emptyLeaf
+OP_ENDIF
+OP_7 OP_PICK OP_7 OP_PICK OP_5 OP_PICK OP_ADD OP_0
+@call finishDelivery
+OP_13 OP_PICK OP_7 OP_PICK OP_14 OP_PICK OP_0

@@ -1,0 +1,11 @@
+@include common.bsf
+
+// supply issuer mintable quantity
+OP_OVER OP_1 OP_NUMEQUALVERIFY
+@call requirePositive
+// Issue to the immutable issuer in a fresh position.
+OP_2 OP_PICK OP_1 OP_PICK OP_0
+@call emptyLeaf
+OP_9 OP_PICK OP_7 OP_PICK OP_ADD
+@call noPayment
+OP_11 OP_PICK

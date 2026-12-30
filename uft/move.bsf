@@ -1,0 +1,18 @@
+@include common.bsf
+
+// supply owner balance target targetBalance targetQuote quantity
+@call requirePositive
+@call requireUnlistedTarget
+OP_4 OP_PICK
+@call debit
+OP_DUP OP_0NOTEQUAL OP_IF
+  OP_6 OP_PICK OP_SWAP OP_0
+OP_ELSE
+  OP_DROP
+  @call emptyLeaf
+OP_ENDIF
+// Credit the existing unlisted leaf.
+OP_6 OP_PICK OP_6 OP_PICK OP_5 OP_PICK OP_ADD OP_0
+OP_12 OP_PICK
+@call noPayment
+OP_14 OP_PICK

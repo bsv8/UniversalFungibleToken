@@ -1,0 +1,24 @@
+@include common.bsf
+
+// supply owner balance recipient quantity quote
+@call validateTransfer
+OP_1 OP_PICK OP_4 OP_PICK OP_NUMEQUAL OP_IF
+  // Entire balance changes in place.
+  OP_2 OP_PICK OP_2 OP_PICK OP_2 OP_PICK
+  @call emptyLeaf
+OP_ELSE
+  // Clear the old quote and allocate the delivery separately.
+  OP_4 OP_PICK OP_4 OP_PICK OP_3 OP_PICK OP_SUB OP_0
+  OP_5 OP_PICK OP_5 OP_PICK OP_5 OP_PICK
+OP_ENDIF
+// supply, no payment, owner signature
+OP_11 OP_PICK
+@call noPayment
+OP_13 OP_PICK
+
+@function validateTransfer(owner, balance, recipient, quantity, quote) -> (owner, balance, recipient, quantity, quote)
+    OP_1 OP_PICK OP_0 OP_GREATERTHAN OP_VERIFY
+    OP_1 OP_PICK OP_4 OP_PICK OP_LESSTHANOREQUAL OP_VERIFY
+    // Only the owner may list the delivered balance.
+    OP_DUP OP_0 OP_NUMEQUAL OP_3 OP_PICK OP_6 OP_PICK OP_EQUAL OP_BOOLOR OP_VERIFY
+@end

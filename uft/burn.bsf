@@ -1,0 +1,18 @@
+@include common.bsf
+
+// supply issuer owner balance quantity
+OP_3 OP_PICK OP_3 OP_PICK OP_EQUALVERIFY
+@call requirePositive
+OP_OVER
+@call debit
+// A partial burn clears the listing. A full burn frees the position.
+OP_DUP OP_0NOTEQUAL OP_IF
+  OP_3 OP_PICK OP_SWAP OP_0
+OP_ELSE
+  OP_DROP
+  @call emptyLeaf
+OP_ENDIF
+@call emptyLeaf
+OP_10 OP_PICK OP_7 OP_PICK OP_SUB
+@call noPayment
+OP_12 OP_PICK
