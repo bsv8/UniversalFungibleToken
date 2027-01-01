@@ -32,7 +32,7 @@ func (p *Program) Issue(supply uint64, meta Metadata) ([]*tx.TransactionOutput, 
 			return nil, errors.New("invalid resource MIME type")
 		}
 	}
-	info, e := uca.GenesisMAP("uft", 1,
+	info, e := uca.GenesisMAP("uft", p.version(),
 		uca.MAPField{Key: "logo", Value: meta.Logo.SeedHash[:]},
 		uca.MAPField{Key: "logoMime", Value: []byte(meta.Logo.MIME)},
 		uca.MAPField{Key: "document", Value: meta.Description.SeedHash[:]},

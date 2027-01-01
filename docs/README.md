@@ -1,4 +1,12 @@
-# Universal Fungible Token（UFT）V1
+# Universal Fungible Token（UFT）V1 与 V2
+
+## V2 权限组合
+
+[V2 清单](../uft/manifest2) 由 NewV2 接收 BurnPolicy。mintable、issuerBurnable、holderBurnable 彼此独立。两项销毁开关分别控制发行人和普通持有人销毁自己的余额，均需对应叶子持有人签名。MINT 由发行人授权，Recipient 指定接收人，省略时默认发行人。V1 仍通过 New 加载。
+
+[合约介绍与追加修订](../../UniversalCovenantAsset/docs/签名记录.md#追加修订)独立于权限。下文描述 V1。
+
+## V1
 
 [项目入口](../README.md) · [UCA 框架](../../UniversalCovenantAsset/docs/README.md)
 

@@ -10,7 +10,7 @@ import (
 	"github.com/bsv8/UniversalCovenantAsset/merkle"
 )
 
-//go:embed uft/manifest uft/*.bsf
+//go:embed uft/manifest* uft/*.bsf
 var contracts embed.FS
 
 const (
@@ -32,6 +32,7 @@ type Config struct {
 type Program struct {
 	cfg      Config
 	registry *merkle.Program
+	policy   *BurnPolicy
 }
 
 func New(c Config) (*Program, error) {
@@ -51,7 +52,7 @@ func load(files fs.FS, c Config) (*Program, error) {
 	if e != nil {
 		return nil, e
 	}
-	return &Program{c, r}, nil
+	return &Program{cfg: c, registry: r}, nil
 }
 
 func (s Ledger) Output() (*tx.TransactionOutput, error) {
@@ -93,6 +94,9 @@ func (s Ledger) Build(c Call) (Plan, error) {
 	if s.program == nil {
 		return Plan{}, errors.New("uninitialized ledger")
 	}
+	if c.Method == Mint && s.program.policy != nil && c.Recipient == (PublicKey{}) {
+		c.Recipient = s.program.cfg.Issuer
+	}
 	plan, e := s.program.registry.Build(s.snapshot(), merkle.Call{
 		Method: c.Method, Source: c.Source, Target: c.Target, Allocation: c.Allocation,
 		Arguments: map[string][]byte{"quantity": le.AppendUint64(nil, c.Quantity), "quote": le.AppendUint64(nil, c.TokensPerSat), "recipient": c.Recipient[:]},
@@ -115,4 +119,37 @@ func (p Plan) Unlock(t *tx.Transaction, sig []byte) error {
 	}
 	t.Inputs[0].UnlockingScript = u
 	return uca.VerifyInput(t, 0)
+}
+
+type BurnPolicy struct{ IssuerBurnable, HolderBurnable bool }
+type versionTwo struct{ fs.FS }
+
+func (v versionTwo) Open(name string) (fs.File, error) {
+	if name == "manifest" {
+		name = "manifest2"
+	}
+	return v.FS.Open(name)
+}
+func (p *Program) version() byte {
+	if p.policy != nil {
+		return 2
+	}
+	return 1
+}
+func NewV2(c Config, b BurnPolicy) (*Program, error) {
+	files, e := fs.Sub(contracts, "uft")
+	if e != nil {
+		return nil, e
+	}
+	flag := func(b bool) []byte {
+		if b {
+			return []byte{1}
+		}
+		return []byte{0}
+	}
+	r, e := merkle.Load(versionTwo{files}, map[string][]byte{"key": []byte(c.Key), "issuer": c.Issuer[:], "mintable": flag(c.Mintable), "maxDepth": {c.MaxDepth}, "issuerBurnable": flag(b.IssuerBurnable), "holderBurnable": flag(b.HolderBurnable)})
+	if e != nil {
+		return nil, e
+	}
+	return &Program{c, r, &b}, nil
 }

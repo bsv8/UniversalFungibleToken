@@ -1,0 +1,10 @@
+@include common.bsf
+
+// issuer supply recipient mintable quantity
+OP_OVER OP_1 OP_NUMEQUALVERIFY
+@call requirePositive
+OP_2 OP_PICK OP_1 OP_PICK OP_0
+@call emptyLeaf
+OP_9 OP_PICK OP_7 OP_PICK OP_ADD
+@call noPayment
+OP_13 OP_PICK

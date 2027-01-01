@@ -1,0 +1,55 @@
+state:
+  - {name: app, type: string, default: uca}
+  - {name: standardVersion, type: uint8, default: 1}
+  - {name: protocol, type: string, default: uft}
+  - {name: version, type: uint8, default: 2}
+  - {name: role, type: string, default: contract}
+  - {name: key, type: string}
+  - {name: issuer, type: publicKey}
+  - {name: mintable, type: bool}
+  - {name: issuerBurnable, type: bool}
+  - {name: holderBurnable, type: bool}
+  - {name: maxDepth, type: uint8}
+  - {name: supply, type: uint64}
+  - {name: root, type: bytes32}
+  - {name: leafCount, type: uint64}
+tree:
+  proof: std/merkle/update.bsf
+  depth: maxDepth
+  counter: supply
+  root: root
+  count: leafCount
+  leaf:
+    - {name: owner, type: publicKey}
+    - {name: amount, type: uint64}
+    - {name: tokensPerSat, type: uint64}
+arguments:
+  - {name: quantity, type: uint64}
+  - {name: quote, type: uint64}
+  - {name: recipient, type: publicKey}
+# Stack input order follows inputs. The framework discards inputs after use.
+# Return: A fields, B fields, supply, payment, payee, signer.
+methods:
+  0:
+    handler: TRANSFER
+    second: allocate
+    inputs: [supply, a.owner, a.amount, recipient, quantity, quote]
+  1:
+    handler: MOVE
+    second: existing
+    inputs: [supply, a.owner, a.amount, b.owner, b.amount, b.tokensPerSat, quantity]
+  2:
+    handler: BUY
+    second: allocate
+    inputs: [supply, a.owner, a.amount, a.tokensPerSat, recipient, quantity]
+  3:
+    handler: BUYMORE
+    second: existing
+    inputs: [supply, a.owner, a.amount, a.tokensPerSat, b.owner, b.amount, b.tokensPerSat, quantity]
+  4:
+    handler: MINTTO
+    first: append
+    inputs: [issuer, supply, recipient, mintable, quantity]
+  5:
+    handler: BURNOWN
+    inputs: [issuerBurnable, holderBurnable, supply, issuer, a.owner, a.amount, quantity]
